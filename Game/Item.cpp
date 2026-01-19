@@ -1,37 +1,46 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "Item.h"
 #include "Player.h"
 #include "Nokonoko.h"
+#include "sound/SoundEngine.h"
+#include "sound/SoundSource.h"
 
 Item::Item() {}
 
+
 Item::~Item(){}
+
 
 bool Item::Start()
 {
-	m_modelRender.Init("Assets/modelData/Enemy.tkm");
+	m_modelRender.Init("Assets/modelData/sraimuREd.tkm");
 
-	//­‚µ•‚‚©‚·
+	//å°‘ã—æµ®ã‹ã™
 	//m_position.y = 30.0f;
 
 	m_modelRender.SetPosition(m_position);
 
 	m_player = FindGO<Player>("player");
 
-	
+	g_soundEngine->ResistWaveFileBank(30, "Assets/sound/star.wav");
 
 	return true;
 }
+
 
 void Item::Update()
 {
 	Vector3 diff = m_player->m_position - m_position;
 	if (diff.Length() <= 50.0f)
 	{
-		//ƒAƒCƒeƒ€ƒJƒEƒ“ƒg‚ğ‘‚â‚·B
+		//ã‚¢ã‚¤ãƒ†ãƒ ã‚«ã‚¦ãƒ³ãƒˆã‚’å¢—ã‚„ã™ã€‚
 		m_player->m_itemCount += 1;
 
-		//ƒAƒCƒeƒ€‚ğíœ‚·‚éB
+		SoundSource* se = NewGO<SoundSource>(0);
+		se->Init(30);
+		se->Play(false);
+
+		//ã‚¢ã‚¤ãƒ†ãƒ ã‚’å‰Šé™¤ã™ã‚‹ã€‚
 		DeleteGO(this);
 	}
 	//m_qot.AddRotationDegY(4.0);
@@ -43,19 +52,21 @@ void Item::Update()
 	{
 		m_newNokonoko = NewGO<Nokonoko>(0, "newNokonoko");
 
-		//b—…‚Ìƒ|ƒWƒVƒ‡ƒ“‚ğƒmƒRƒmƒR‚É“`‚¦‚éB
+		//ç”²ç¾…ã®ãƒã‚¸ã‚·ãƒ§ãƒ³ã‚’ãƒã‚³ãƒã‚³ã«ä¼ãˆã‚‹ã€‚
 		m_newNokonoko->m_position = m_position;
 
 		m_newNokonoko->m_modelRender.SetPosition(m_newNokonoko->m_position);
 
-		//ŠÔŒo‰ß‚ÅƒAƒCƒeƒ€‚ğíœ‚µ‚ÄƒGƒlƒ~[‚ğ•œŠˆ‚³‚¹‚éB
+		//æ™‚é–“çµŒéã§ã‚¢ã‚¤ãƒ†ãƒ ã‚’å‰Šé™¤ã—ã¦ã‚¨ãƒãƒŸãƒ¼ã‚’å¾©æ´»ã•ã›ã‚‹ã€‚
 		DeleteGO(this);
 	}
 
 	m_modelRender.Update();
 }
 
+
 void Item::Render(RenderContext& rc)
 {
 	m_modelRender.Draw(rc);
 }
+

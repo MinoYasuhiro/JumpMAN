@@ -20,6 +20,16 @@
     <ClCompile Include="Kuppa.cpp" />
     <ClCompile Include="Item.cpp" />
     <ClCompile Include="FireBall.cpp" />
+    <ClCompile Include="GameOver.cpp" />
+    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="Floor.cpp" />
+    <ClCompile Include="BackGround2.cpp" />
+    <ClCompile Include="Goal.cpp" />
+    <ClCompile Include="GameClear.cpp" />
+    <ClCompile Include="NextStage.cpp" />
+    <ClCompile Include="BossStage.cpp" />
+    <ClCompile Include="BossCamera.cpp" />
+    <ClCompile Include="BossGame.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -35,5 +45,15 @@
     <ClInclude Include="Kuppa.h" />
     <ClInclude Include="Item.h" />
     <ClInclude Include="FireBall.h" />
+    <ClInclude Include="GameOver.h" />
+    <ClInclude Include="Title.h" />
+    <ClInclude Include="Floor.h" />
+    <ClInclude Include="BackGround2.h" />
+    <ClInclude Include="Goal.h" />
+    <ClInclude Include="GameClear.h" />
+    <ClInclude Include="NextStage.h" />
+    <ClInclude Include="BossStage.h" />
+    <ClInclude Include="BossCamera.h" />
+    <ClInclude Include="BossGame.h" />
   </ItemGroup>
 </Project>

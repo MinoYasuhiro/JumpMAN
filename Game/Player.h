@@ -1,4 +1,5 @@
-#pragma once
+ï»¿#pragma once
+#include "sound/SoundSource.h"
 class FireBall;	
 class Player :public IGameObject
 {
@@ -8,42 +9,64 @@ public:
 	bool Start() override;
 	void Update() override;
 	void Render(RenderContext& rc) override;
-	//ˆÚ“®ˆ—
+	//ç§»å‹•å‡¦ç†
 	void Move();
-	//‰ñ“]ˆ—B
+	//å›è»¢å‡¦ç†ã€‚
 	void Rotate();
-	//ƒXƒe[ƒgŠÇ—
+	//ã‚¹ãƒ†ãƒ¼ãƒˆç®¡ç†
 	void ManageState();
-	//ƒAƒjƒ[ƒVƒ‡ƒ“ŠÇ—
+	//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç®¡ç†
 	void PlayAnimation();
 	const Vector3& GetPosition() const
 	{
 		return m_position;
 	}
-	//ËŒ‚ˆ—
+	//å°„æ’ƒå‡¦ç†
 	void Shoot();
 
+	void DamageTimer();
+
+	void Teleport(const Vector3& newPos);
+
+	void drop();	//è½ä¸‹å‡¦ç†
+
+	void PlayRunSound(); //èµ°ã‚‹éŸ³å†ç”Ÿ
+
+
 	ModelRender m_modelRender;
-	Vector3 m_moveSpeed;	//ˆÚ“®‘¬“x
+	Vector3 m_moveSpeed;	//ç§»å‹•é€Ÿåº¦
 	CharacterController m_characterController;
 	Vector3 m_position;
 	Quaternion m_rotation;
 	FireBall* m_fireBall = nullptr;
-	FontRender m_itemCountFont;	//ƒAƒCƒeƒ€”•\¦—pƒtƒHƒ“ƒgƒŒƒ“ƒ_ƒ‰[
+	FontRender m_itemCountFont;	//ã‚¢ã‚¤ãƒ†ãƒ æ•°è¡¨ç¤ºç”¨ãƒ•ã‚©ãƒ³ãƒˆãƒ¬ãƒ³ãƒ€ãƒ©ãƒ¼
 	
 
 	int m_playerState;
 	int m_itemCount = 0;
 
-	//ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶
-	enum EnAnimationClip {		//ƒAƒjƒ[ƒVƒ‡ƒ“
-		enAnimationClip_Idle,	//—§‚¿	
-		enAnimationClip_Jump,	//ƒWƒƒƒ“ƒv
-		enAnimationClip_Walk,	//•à‚­
-		enAnimationClip_Run,	//‘–‚é
-		enAnimationClip_Num,	//‘”
+	//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿ
+	enum EnAnimationClip {		//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+		enAnimationClip_Idle,	//ç«‹ã¡	
+		enAnimationClip_Jump,	//ã‚¸ãƒ£ãƒ³ãƒ—
+		enAnimationClip_Walk,	//æ­©ã
+		enAnimationClip_Run,	//èµ°ã‚‹
+		enAnimationClip_Num,	//ç·æ•°
 	};
-	AnimationClip m_animationClips[enAnimationClip_Num];	//ƒAƒjƒ[ƒVƒ‡ƒ“ƒNƒŠƒbƒv‚Ì‘”‚Ì”z—ñ
+	AnimationClip m_animationClips[enAnimationClip_Num];	//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¯ãƒªãƒƒãƒ—ã®ç·æ•°ã®é…åˆ—
 
+	int m_PlayerHP = 3;	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½“åŠ›
+
+	float m_invincibleTimer = 0.0f;  // ç„¡æ•µæ™‚é–“ç”¨
+	bool m_isInvincible = false;
+	float m_savePlayerPositionTimer = 0.0f; //è½ä¸‹ç”¨ã‚¿ã‚¤ãƒãƒ¼
+	Vector3 m_lastSafePosition; //è½ä¸‹ç”¨ã‚»ãƒ¼ãƒ–ãƒã‚¤ãƒ³ãƒˆ
+	bool m_wasOnGround = false; //ç€åœ°ã—ã¦ã„ãŸã‹ã©ã†ã‹
+	int m_dropDeadHeight = 0; //è½ä¸‹æ­»ã™ã‚‹é«˜ã•
+	Quaternion m_rot;
+	int killEnemyCount = 0; //å€’ã—ãŸæ•µã®æ•°
+	int EnemyCount = 11; //æ•µã®ç·æ•°
+	SoundSource* m_runSound = nullptr; //èµ°ã‚‹éŸ³
+	bool m_isPlayRunSound = false; //èµ°ã‚‹éŸ³å†ç”Ÿä¸­ï¼Ÿ
 };
 

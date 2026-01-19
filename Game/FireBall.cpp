@@ -1,60 +1,66 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "FireBall.h"
 #include "Player.h"
+#include "Kuribo.h"
 
 FireBall::FireBall()
 {
 }
 
+
 FireBall::~FireBall()
 {
 }
 
+
 bool FireBall::Start()
 {
-	
-	m_modelRender.Init("Assets/modelData/FireBall.tkm");
-	//ˆÚ“®‘¬“x‚ğŒvZB
+	m_modelRender.Init("Assets/modelData/sraimuR.tkm");
+
+	// â˜… å‘ã„ã¦ã„ã‚‹æ–¹å‘ï¼ˆå‰æ–¹å‘ï¼‰ã‚’å–å¾—
 	m_moveSpeed = Vector3::AxisZ;
-	m_rotation.Apply(m_moveSpeed);
+	m_rotation.Apply(m_moveSpeed);   // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å›è»¢ã‚’åæ˜ 
+
+	// åˆæœŸä½ç½®ã‚’å°‘ã—å‰ã«å‡ºã™
 	m_position += m_moveSpeed * 50.0f;
+
+	// å¼¾é€Ÿ
 	m_moveSpeed *= 1200.0f;
-	m_rotation.AddRotationDegY(360.0f);
-	//‰ñ“]‚ğİ’è‚·‚éB
+
+	// å›è»¢ã‚’åæ˜ 
 	m_modelRender.SetRotation(m_rotation);
 
-	//ƒRƒŠƒWƒ‡ƒ“‚ğì¬‚·‚éB
+	// ã‚³ãƒªã‚¸ãƒ§ãƒ³
 	m_collisionObject = NewGO<CollisionObject>(0);
-	//‹…ó‚ÌqƒŠƒWƒ‡ƒ“‚ğì¬‚·‚éB
-	m_collisionObject->CreateSphere(m_position, m_rotation, 35.0f);
-	//ƒRƒŠƒWƒ‡ƒ“‚ª©“®‚Åíœ‚³‚ê‚È‚¢‚æ‚¤‚É‚·‚éB
+	m_collisionObject->CreateSphere(m_position, m_rotation, 100.0f);
 	m_collisionObject->SetIsEnableAutoDelete(false);
 
-	m_player = FindGO<Player>("player");
 
+	m_player = FindGO<Player>("player");
 
 	return true;
 }
 
+
 void FireBall::Update()
 {
-	//À•W‚ğˆÚ“®‚³‚¹‚éB
+	//åº§æ¨™ã‚’ç§»å‹•ã•ã›ã‚‹ã€‚
 	m_position += m_moveSpeed * g_gameTime->GetFrameDeltaTime();
-	//ƒ‚ƒfƒ‹‚ÌÀ•W‚ğXV‚·‚éB
+	//ãƒ¢ãƒ‡ãƒ«ã®åº§æ¨™ã‚’æ›´æ–°ã™ã‚‹ã€‚
 	m_modelRender.SetPosition(m_position);
-	//ƒRƒŠƒWƒ‡ƒ“‚ÌÀ•W‚ğXV‚·‚éB
+	//ã‚³ãƒªã‚¸ãƒ§ãƒ³ã®åº§æ¨™ã‚’æ›´æ–°ã™ã‚‹ã€‚
 	m_collisionObject->SetPosition(m_position);
 
-	//ƒ^ƒCƒ}[‚ğ‰ÁZ‚·‚éB
+	//ã‚¿ã‚¤ãƒãƒ¼ã‚’åŠ ç®—ã™ã‚‹ã€‚
 	m_timer += g_gameTime->GetFrameDeltaTime();
 
 	m_modelRender.Update();
 
-	//‚½‚¢[‚Ü‚ª0.7fˆÈã‚¾‚Á‚½‚ç
+	//ãŸã„ãƒ¼ã¾ãŒ0.7fä»¥ä¸Šã ã£ãŸã‚‰
 	//if (m_timer >= 0.7f)
 	//{
 	//	//m_player->m_fireBall = nullptr;
-	//	////©•ª©g‚ğíœ‚·‚éB
+	//	////è‡ªåˆ†è‡ªèº«ã‚’å‰Šé™¤ã™ã‚‹ã€‚
 	//	//
 	//	if (m_collisionObject)
 	//	{
@@ -64,12 +70,20 @@ void FireBall::Update()
 	//	}
 	//	//DeleteGO(this);
 	//	
-	//	m_isShoot = true;  // Player‘¤‚ªíœ‚·‚é‚æ‚¤‚É“`‚¦‚é
+	//	m_isShoot = true;  // Playerå´ãŒå‰Šé™¤ã™ã‚‹ã‚ˆã†ã«ä¼ãˆã‚‹
 	//	return;
 	//}
 
 
 
+}
+
+
+void FireBall::OnCollision(CollisionObject* self, CollisionObject* other)
+{
+	// å½“ãŸã£ãŸã‚‰æ¶ˆã™ï¼ˆç›¸æ‰‹ã‚‚æ¶ˆã™ï¼‰
+	DeleteGO(this);
+	DeleteGO(other);
 }
 
 void FireBall::Render(RenderContext& rc)

@@ -1,15 +1,19 @@
-#include "stdafx.h"
+Ôªø#include "stdafx.h"
 #include "Nokonoko.h"
 #include "Player.h"
 #include "Item.h"
+#include "sound/SoundEngine.h"
+#include "sound/SoundSource.h"
 
 Nokonoko::Nokonoko(){}
 
+
 Nokonoko::~Nokonoko(){}
+
 
 bool Nokonoko::Start()
 {
-	m_modelRender.Init("Assets/modelData/unityChan.tkm");
+	m_modelRender.Init("Assets/modelData/sraimuREd.tkm");
 
 	m_item = FindGO<Item>("item");
 
@@ -25,6 +29,7 @@ bool Nokonoko::Start()
 	return true;
 }
 
+
 void Nokonoko::Update()
 {
 	Chase();
@@ -37,13 +42,17 @@ void Nokonoko::Update()
 
 	Stamp();
 
+	AttackPlayer();
+
 	m_modelRender.Update();
 }
+
 
 void Nokonoko::Render(RenderContext& rc)
 {
 	m_modelRender.Draw(rc);
 }
+
 
 void Nokonoko::Rotation()
 {
@@ -60,6 +69,7 @@ void Nokonoko::Rotation()
 	m_forward = Vector3::AxisZ;
 	m_rotation.Apply(m_forward);
 }
+
 
 void Nokonoko::Chase()
 {
@@ -87,29 +97,31 @@ void Nokonoko::Chase()
 	m_modelRender.SetPosition(modelPosition);
 }
 
+
 const bool Nokonoko::SearchPlayer() const
 {
 	Vector3 diff = m_player->GetPosition() - m_position;
 
-	//ÉvÉåÉCÉÑÅ[Ç…Ç†ÇÈíˆìxãﬂÇ©Ç¡ÇΩÇÁ
+	//„Éó„É¨„Ç§„É§„Éº„Å´„ÅÇ„ÇãÁ®ãÂ∫¶Ëøë„Åã„Å£„Åü„Çâ
 	if (diff.LengthSq() <= 700.0 * 700.0f)
 	{
 		return true;
 	}
-	//ÉvÉåÉCÉÑÅ[Çå©Ç¬ÇØÇÁÇÍÇ»Ç©Ç¡ÇΩÅB
+	//„Éó„É¨„Ç§„É§„Éº„ÇíË¶ã„Å§„Åë„Çâ„Çå„Å™„Åã„Å£„Åü„ÄÇ
 	return false;
 }
+
 
 void Nokonoko::ProcessCommonStateTransition()
 {
 	Vector3 diff = m_player->GetPosition() - m_position;
 
-	//ÉvÉåÉCÉÑÅ[Çå©Ç¬ÇØÇΩÇÁ
+	//„Éó„É¨„Ç§„É§„Éº„ÇíË¶ã„Å§„Åë„Åü„Çâ
 	if (SearchPlayer() == true)
 	{
-		//ÉxÉNÉgÉãÇê≥ãKâªÇ∑ÇÈÅB
+		//„Éô„ÇØ„Éà„É´„ÇíÊ≠£Ë¶èÂåñ„Åô„Çã„ÄÇ
 		diff.Normalize();
-		//à⁄ìÆë¨ìxÇê›íËÇ∑ÇÈÅB
+		//ÁßªÂãïÈÄüÂ∫¶„ÇíË®≠ÂÆö„Åô„Çã„ÄÇ
 		m_moveSpeed = diff * 400.0f;
 
 		m_enemyState = enEnemyState_Chase;
@@ -122,15 +134,16 @@ void Nokonoko::ProcessCommonStateTransition()
 
 }
 
+
 	void Nokonoko::Stamp()
 	{
-		//ÉvÉåÉCÉÑÅ[ÇÃÇòç¿ïWÇ∆Çöç¿ïWÇ™ÉGÉlÉ~Å[Ç∆ãﬂÇ≠ÅAÇôç¿ïWÇÕÉGÉlÉ~Å[ÇÊÇËçÇÇ≠ÅAÉvÉåÉCÉÑÅ[Ç™â∫ï˚å¸Ç…à⁄ìÆÇµÇƒÇ¢ÇÈÇ∆Ç´
-		if (fabs(m_player->m_position.x - m_position.x) < 30.0f and	//fabsÇÕê‚ëŒílÇéÊÇÈÅB
+		//„Éó„É¨„Ç§„É§„Éº„ÅÆÔΩòÂ∫ßÊ®ô„Å®ÔΩöÂ∫ßÊ®ô„Åå„Ç®„Éç„Éü„Éº„Å®Ëøë„Åè„ÄÅÔΩôÂ∫ßÊ®ô„ÅØ„Ç®„Éç„Éü„Éº„Çà„ÇäÈ´ò„Åè„ÄÅ„Éó„É¨„Ç§„É§„Éº„Åå‰∏ãÊñπÂêë„Å´ÁßªÂãï„Åó„Å¶„ÅÑ„Çã„Å®„Åç
+		if (fabs(m_player->m_position.x - m_position.x) < 30.0f and	//fabs„ÅØÁµ∂ÂØæÂÄ§„ÇíÂèñ„Çã„ÄÇ
 			fabs(m_player->m_position.z - m_position.z) < 30.0f and
 			fabs(m_player->m_position.y - m_position.y) < 100.0f and
 			m_player->m_moveSpeed.y < 0.0f)
 		{
-			//ì•Ç›Ç¬ÇØÇΩÇ±Ç∆Ç…ÇÊÇËíµÇÀÇÈÅB
+			//Ë∏è„Åø„Å§„Åë„Åü„Åì„Å®„Å´„Çà„ÇäË∑≥„Å≠„Çã„ÄÇ
 			m_player->m_moveSpeed.y = 800.0f;
 
 			m_player->m_modelRender.Update();
@@ -139,8 +152,42 @@ void Nokonoko::ProcessCommonStateTransition()
 
 			m_item->m_position = m_position;
 
-			//deleteÇ∑ÇÈ
+			m_charaCon.RemoveRigidBoby();
+			m_charaCon.SetPosition(Vector3{ 0.0f, -10000.0f, 0.0f });
+
+			m_player->killEnemyCount += 1;
+
+			m_player->EnemyCount -= 1;
+
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(10);
+			//se->SetVolume(3.5f);
+			se->Play(false);
+
+			//delete„Åô„Çã
 			DeleteGO(this);
 		}
 
 	}
+
+
+	void Nokonoko::AttackPlayer()
+	{
+		if (m_player->m_isInvincible) return; // ÁÑ°Êïµ‰∏≠„Å™„ÇâÁÑ°Ë¶ñ
+
+		Vector3 diff = m_player->GetPosition() - m_position;
+
+		if(diff.LengthSq() <= 50.0f * 50.0f)
+		{
+			//„Éó„É¨„Ç§„É§„Éº„Å´„ÉÄ„É°„Éº„Ç∏„Çí‰∏é„Åà„Çã„ÄÇ
+			m_player->m_PlayerHP -= 1;
+			//ÊîªÊíÉ„Åó„ÅüÂæå„ÄÅÂ∞ë„Åó„ÅÆÈñìÁÑ°Êïµ„Å´„Åô„ÇãÂá¶ÁêÜ„ÇíÂÖ•„Çå„Çã„Å®ËâØ„ÅÑ„ÄÇ
+			m_player->m_isInvincible = true;
+
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(11);
+			//se->SetVolume(3.5f);
+			se->Play(false);
+		}
+	}
+

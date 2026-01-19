@@ -1,4 +1,5 @@
-#pragma once
+ï»¿#pragma once
+#include "FireBall.h"
 
 class Player;
 class Kuribo : public IGameObject
@@ -6,8 +7,8 @@ class Kuribo : public IGameObject
 
 	public:
 		enum EnEnemyState {
-			enEnemyState_Idle,	//‘Ò‹@
-			enEnemyState_Chase, //’ÇÕB
+			enEnemyState_Idle,	//å¾…æ©Ÿ
+			enEnemyState_Chase, //è¿½è·¡ã€‚
 		};
 public:
 	Kuribo();
@@ -15,7 +16,7 @@ public:
 	bool Start() override;
 	void Update() override;
 	void Render(RenderContext& rc) override;
-	void Chase();	//’ÇÕˆ—
+	void Chase();	//è¿½è·¡å‡¦ç†
 	const bool SearchPlayer() const;
 	const Vector3& GetPosition() const
 	{
@@ -23,11 +24,13 @@ public:
 	}
 	void ProcessCommonStateTransition();
 	void Rotation();
-	void Stamp();	//“¥‚İ‚Â‚¯ˆ—
+	void Stamp();	//è¸ã¿ã¤ã‘å‡¦ç†
 	void Death();
+	void AttackPlayer();
+	
 
 	ModelRender					m_modelRender;
-	EnEnemyState				m_enemyState = enEnemyState_Idle;			//ƒGƒlƒ~[ƒXƒe[ƒg
+	EnEnemyState				m_enemyState = enEnemyState_Idle;			//ã‚¨ãƒãƒŸãƒ¼ã‚¹ãƒ†ãƒ¼ãƒˆ
 	Vector3						m_position;
 	Vector3						m_moveSpeed;
 	CharacterController			m_charaCon;
@@ -39,6 +42,7 @@ public:
 	float m_timer = 0.0f;
 	bool m_timerFlag;
 	bool m_isStamp;
+	float m_seePlayerDistance = 0.0f; //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’èªè­˜ã™ã‚‹è·é›¢
 	Vector3 m_pos;
 
 

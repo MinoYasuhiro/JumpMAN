@@ -24,6 +24,7 @@ public:
 	virtual void ProcessCommonStateTransition();
 	void Rotation();
 	virtual void Stamp();	//踏みつけ処理
+	void AttackPlayer();	//プレイヤー攻撃処理
 
 	ModelRender					m_modelRender;
 	EnEnemyState				m_enemyState = enEnemyState_Idle;			//エネミーステート
