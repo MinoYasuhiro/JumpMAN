@@ -26,12 +26,13 @@ namespace nsK2Engine {
     }
     void SceneLight::Init()
     {
-        // ëæózåı
-        m_light.directionalLight[0].color.x = 1.2f;
+        // ëæózåı äÓèÄ(1.2)
+        m_light.directionalLight[0].color.x = 1.2;
         m_light.directionalLight[0].color.y = 1.2f;
         m_light.directionalLight[0].color.z = 1.2f;
 
-        m_light.directionalLight[0].direction.x = 1.0f;
+        //Ç‡Ç∆ÇÕ1.0(1Ç±Çﬂ)2,3ÇÕ-1.0
+        m_light.directionalLight[0].direction.x = 1.0;
         m_light.directionalLight[0].direction.y = -1.0f;
         m_light.directionalLight[0].direction.z = -1.0f;
         m_light.directionalLight[0].direction.Normalize();
@@ -58,6 +59,7 @@ namespace nsK2Engine {
         m_light.directionalLight[2].direction.z = 1.0f;
         m_light.directionalLight[2].direction.Normalize();*/
 
+        //äÓèÄ(0.1)
         m_light.ambinetLight.x = 0.1f;
         m_light.ambinetLight.y = 0.1f;
         m_light.ambinetLight.z = 0.1f;

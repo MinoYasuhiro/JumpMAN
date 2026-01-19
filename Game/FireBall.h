@@ -1,5 +1,7 @@
-#pragma once
+﻿#pragma once
+
 class Player;
+
 class FireBall : public IGameObject
 {
 public:
@@ -17,6 +19,7 @@ public:
 	CollisionObject*m_collisionObject;
 	Player* m_player = nullptr;
 	bool m_isShoot = false;
+	void OnCollision(CollisionObject* self, CollisionObject* other);
 
 	float m_timer = 0.0f;
 };

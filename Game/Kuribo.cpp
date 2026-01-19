@@ -1,28 +1,42 @@
-#include "stdafx.h"
+Ôªø#include "stdafx.h"
 #include "Kuribo.h"
 #include "Player.h"
+#include "sound/SoundEngine.h"
+#include "sound/SoundSource.h"
+#include "FireBall.h"
 
 
 Kuribo::Kuribo(){}
 
+
 Kuribo::~Kuribo(){}
+
 
 bool Kuribo::Start()
 {
-	m_modelRender.Init("Assets/modelData/Enemy.tkm");
+	m_modelRender.Init("Assets/modelData/sraimu.tkm");
+	//m_modelRender.Init("Assets/modelData/unityChan.tkm");
 
+	//„Éá„Éê„ÉÉ„ÇØÁî®„Å´„Ç®„Éç„Éü„Éº„ÅÆ‰ΩçÁΩÆ„ÇíÁßªÂãï„Åï„Åõ„Çã„ÄÇ
+	/*m_position = Vector3(0.0f, 80.0f, 700.0f);
+	m_modelRender.SetPosition(m_position);*/
+
+	g_soundEngine->ResistWaveFileBank(10, "Assets/sound/humu.wav");
+	g_soundEngine->ResistWaveFileBank(11, "Assets/sound/garasu.wav");
+
+	m_modelRender.Update();
 
 	m_player = FindGO<Player>("player");
 
 	m_charaCon.Init(
-		20.0f,
+		25.0f,
 		50.0f,
 		m_position
 	);
 
-	//ìñÇΩÇËîªíËÇâ¬éãâªÇ∑ÇÈÅB
-
-	PhysicsWorld::GetInstance()->EnableDrawDebugWireFrame();
+	
+//ÂΩì„Åü„ÇäÂà§ÂÆö„ÇíÂèØË¶ñÂåñ„Åô„Çã„ÄÇ
+	//PhysicsWorld::GetInstance()->EnableDrawDebugWireFrame();
 
 	 m_timer = 0.0f;
 
@@ -30,12 +44,18 @@ bool Kuribo::Start()
 
 	 m_isStamp = false;
 
+	 m_seePlayerDistance = 700.0f;
 
 	return true;
 }
 
+
 void Kuribo::Update()
 {
+	if (m_player == nullptr)
+	{
+		return;
+	}
 
 	if (m_isStamp)
 	{
@@ -53,8 +73,11 @@ void Kuribo::Update()
 
 	Stamp();
 
+	AttackPlayer();
+
 	m_modelRender.Update();
 }
+
 
 void Kuribo::Rotation()
 {
@@ -71,6 +94,7 @@ void Kuribo::Rotation()
 	m_forward = Vector3::AxisZ;
 	m_rotation.Apply(m_forward);
 }
+
 
 void Kuribo::Chase()
 {
@@ -98,8 +122,13 @@ void Kuribo::Chase()
 	m_modelRender.SetPosition(modelPosition);
 }
 
+
 const bool Kuribo::SearchPlayer() const
 {
+	if (m_player == nullptr)
+	{
+		return false;
+	}
 
 	if (m_isStamp)
 	{
@@ -108,37 +137,36 @@ const bool Kuribo::SearchPlayer() const
 
 	Vector3 diff = m_player->GetPosition() - m_position;
 
-	//ÉvÉåÉCÉÑÅ[Ç…Ç†ÇÈíˆìxãﬂÇ©Ç¡ÇΩÇÁ
-	if (diff.LengthSq() <= 700.0 * 700.0f)
+	////„Éó„É¨„Ç§„É§„Éº„Å´„ÅÇ„ÇãÁ®ãÂ∫¶Ëøë„Åã„Å£„Åü„Çâ
+	//if (diff.LengthSq() <= 700.0 * 700.0f)
+	//{
+	//	return true;
+	//}
+	//„Éó„É¨„Ç§„É§„Éº„Å´„ÅÇ„ÇãÁ®ãÂ∫¶Ëøë„Åã„Å£„Åü„Çâ
+	if (diff.Length() <= 700.0f)
 	{
-		////ÉGÉlÉ~Å[Ç©ÇÁÉvÉåÉCÉÑÅ[Ç…å¸Ç©Ç§ÉxÉNÉgÉãÇê≥ãKâªÇ∑ÇÈÅB
-		//diff.Normalize();
-		////ÉGÉlÉ~Å[ÇÃê≥ñ ÉxÉNÉgÉãÇ∆ÅAÉGÉlÉ~Å[Ç©ÇÁÉvÉåÉCÉÑÅ[Ç…å¸Ç©Ç§ÉxÉNÉgÉãÇÃì‡êœÇãÅÇﬂÇÈÅB
-		//float cos = m_forward.Dot(diff);
-		////ì‡êœÇ©ÇÁäpìxÇãÅÇﬂÇÈÅB
-		//float angle = acosf(cos);
-		////äpìxÇ™120ÅãÇÊÇËè¨Ç≥ÇØÇÍÇŒÅB
-		//if (angle <= (Math::PI / 180.0f * 170.0f))
-		//{
-		//	//ÉvÉåÉCÉÑÅ[Çå©Ç¬ÇØÇΩÅB
-		//	return true;
-		//}
 		return true;
 	}
-	//ÉvÉåÉCÉÑÅ[Çå©Ç¬ÇØÇÁÇÍÇ»Ç©Ç¡ÇΩÅB
+	//„Éó„É¨„Ç§„É§„Éº„ÇíË¶ã„Å§„Åë„Çâ„Çå„Å™„Åã„Å£„Åü„ÄÇ
 	return false;
 }
+
 //
 void Kuribo::ProcessCommonStateTransition()
 {
+	if (!m_player)
+	{
+		return;
+	}
+
 	Vector3 diff = m_player->GetPosition() - m_position;
 
-	//ÉvÉåÉCÉÑÅ[Çå©Ç¬ÇØÇΩÇÁ
+	//„Éó„É¨„Ç§„É§„Éº„ÇíË¶ã„Å§„Åë„Åü„Çâ
 	if (SearchPlayer() == true)
 	{
-		//ÉxÉNÉgÉãÇê≥ãKâªÇ∑ÇÈÅB
+		//„Éô„ÇØ„Éà„É´„ÇíÊ≠£Ë¶èÂåñ„Åô„Çã„ÄÇ
 		diff.Normalize();
-		//à⁄ìÆë¨ìxÇê›íËÇ∑ÇÈÅB
+		//ÁßªÂãïÈÄüÂ∫¶„ÇíË®≠ÂÆö„Åô„Çã„ÄÇ
 		m_moveSpeed = diff * 400.0f;
 
 		m_enemyState = enEnemyState_Chase;
@@ -150,56 +178,92 @@ void Kuribo::ProcessCommonStateTransition()
 	}
 
 }
+
 //
 void Kuribo::Stamp()
 {
-	//ÉvÉåÉCÉÑÅ[ÇÃÇòç¿ïWÇ∆Çöç¿ïWÇ™ÉGÉlÉ~Å[Ç∆ãﬂÇ≠ÅAÇôç¿ïWÇÕÉGÉlÉ~Å[ÇÊÇËçÇÇ≠ÅAÉvÉåÉCÉÑÅ[Ç™â∫ï˚å¸Ç…à⁄ìÆÇµÇƒÇ¢ÇÈÇ∆Ç´
-	if (fabs(m_player->m_position.x - m_position.x) < 30.0f and	//fabsÇÕê‚ëŒílÇéÊÇÈÅB
+	if (m_isStamp) {
+		return;
+	}
+
+
+	//„Éó„É¨„Ç§„É§„Éº„ÅÆÔΩòÂ∫ßÊ®ô„Å®ÔΩöÂ∫ßÊ®ô„Åå„Ç®„Éç„Éü„Éº„Å®Ëøë„Åè„ÄÅÔΩôÂ∫ßÊ®ô„ÅØ„Ç®„Éç„Éü„Éº„Çà„ÇäÈ´ò„Åè„ÄÅ„Éó„É¨„Ç§„É§„Éº„Åå‰∏ãÊñπÂêë„Å´ÁßªÂãï„Åó„Å¶„ÅÑ„Çã„Å®„Åç
+	if (fabs(m_player->m_position.x - m_position.x) < 30.0f and	//fabs„ÅØÁµ∂ÂØæÂÄ§„ÇíÂèñ„Çã„ÄÇ
 		fabs(m_player->m_position.z - m_position.z) < 30.0f and
 		fabs(m_player->m_position.y - m_position.y) < 100.0f and
 		m_player->m_moveSpeed.y < 0.0f)
 	{
-		//ì•Ç›Ç¬ÇØÇΩÇ±Ç∆Ç…ÇÊÇËíµÇÀÇÈÅB
-		m_player->m_moveSpeed.y =800.0f;
+		//Ë∏è„Åø„Å§„Åë„Åü„Åì„Å®„Å´„Çà„ÇäË∑≥„Å≠„Çã„ÄÇ
+		m_player->m_moveSpeed.y = 800.0f;
 
 		m_scale = Vector3(1.0f, 0.3f, 1.0f);
 		m_modelRender.SetScale(m_scale);
 
 		m_modelRender.Update();
 		m_player->m_modelRender.Update();
-		
+
 		m_charaCon.RemoveRigidBoby();
-        m_charaCon.SetPosition(Vector3{ 0.0f, -10000.0f, 0.0f });
+		m_charaCon.SetPosition(Vector3{ 0.0f, -10000.0f, 0.0f });
+
+		m_player->killEnemyCount += 1;
+
+		m_player->EnemyCount -= 1;
+
+		SoundSource* se = NewGO<SoundSource>(0);
+		se->Init(10);
+		//se->SetVolume(3.5f);
+		se->Play(false);
 
 		m_timerFlag = true;
 		m_isStamp = true;
 
-		
-		
 	}
-	
 }
+
+
+void Kuribo::AttackPlayer()
+{
+	if (!m_player) return;
+	if (m_player->m_isInvincible) return; // ÁÑ°Êïµ‰∏≠„Å™„ÇâÁÑ°Ë¶ñ
+
+	Vector3 diff = m_player->GetPosition() - m_position;
+	if(diff.LengthSq() <= 50.0f * 50.0f)
+	{
+		//„Éó„É¨„Ç§„É§„Éº„Å´„ÉÄ„É°„Éº„Ç∏„Çí‰∏é„Åà„Çã„ÄÇ
+		m_player->m_PlayerHP -= 1;
+		//ÁÑ°ÊïµÁä∂ÊÖã„Å´„Åô„Çã„ÄÇ
+		m_player->m_isInvincible = true;
+
+		SoundSource* se = NewGO<SoundSource>(0);
+		se->Init(11);
+		//se->SetVolume(3.5f);
+		se->Play(false);
+
+	}
+}
+	
 
 void Kuribo::Render(RenderContext& rc)
 {
 	m_modelRender.Draw(rc);
 
 
-	////ÉvÉåÉCÉÑÅ[ÇÃç¿ïWÇï\é¶Ç∑ÇÈÅB
-	////ï\é¶Ç∑ÇÈç¿ïWÇê›íËÇ∑ÇÈÅB
+	////„Éó„É¨„Ç§„É§„Éº„ÅÆÂ∫ßÊ®ô„ÇíË°®Á§∫„Åô„Çã„ÄÇ
+	////Ë°®Á§∫„Åô„ÇãÂ∫ßÊ®ô„ÇíË®≠ÂÆö„Åô„Çã„ÄÇ
 	//m_fontRender.SetPosition({ -600.0f,100.0f,0.0f });
-	////ï\é¶Ç∑ÇÈêFÇê›íËÇ∑ÇÈÅB
+	////Ë°®Á§∫„Åô„ÇãËâ≤„ÇíË®≠ÂÆö„Åô„Çã„ÄÇ
 	//m_fontRender.SetColor(g_vec4White);
-	////ÉvÉåÉCÉÑÅ[ÇÃç¿ïWÇéÊìæ
+	////„Éó„É¨„Ç§„É§„Éº„ÅÆÂ∫ßÊ®ô„ÇíÂèñÂæó
 	//Vector3 pos = m_player->GetPosition();
-	////ç¿ïWÇï∂éöóÒÇ…ïœä∑
+	////Â∫ßÊ®ô„ÇíÊñáÂ≠óÂàó„Å´Â§âÊèõ
 	//wchar_t buf[128];
 	//swprintf(buf, 128, L"Player Pos: X=%.1f Y=%.1f Z=%.1f", pos.x, pos.y, pos.z);
-	////ÉeÉLÉXÉgÇÉZÉbÉg
+	////„ÉÜ„Ç≠„Çπ„Éà„Çí„Çª„ÉÉ„Éà
 	//m_fontRender.SetText(buf);
-	////ÉtÉHÉìÉgÇï`âÊ
+	////„Éï„Ç©„É≥„Éà„ÇíÊèèÁîª
 	//m_fontRender.Draw(rc);
 }
+
 
 void Kuribo::Death()
 {
@@ -209,8 +273,11 @@ void Kuribo::Death()
 
 		if (m_timer >= 40.0f)
 		{
-			//deleteÇ∑ÇÈ
+			//delete„Åô„Çã
 			DeleteGO(this);
 		}
 	}
 }
+
+
+

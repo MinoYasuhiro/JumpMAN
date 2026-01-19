@@ -1,20 +1,24 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "Player.h"
 #include "FireBall.h"
+#include"sound/SoundEngine.h"
+#include"sound/SoundSource.h"
 
 Player::Player()
 {
 
 }
 
+
 Player::~Player()
 {
 
 }
 
+
 bool Player::Start()
 {
-	//ƒAƒjƒ[ƒVƒ‡ƒ“ƒNƒŠƒbƒv‚ğƒ[ƒh‚·‚éB
+	//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¯ãƒªãƒƒãƒ—ã‚’ãƒ­ãƒ¼ãƒ‰ã™ã‚‹ã€‚
 	m_animationClips[enAnimationClip_Idle].Load("Assets/animData/idle.tka");
 	m_animationClips[enAnimationClip_Idle].SetLoopFlag(true);
 	m_animationClips[enAnimationClip_Walk].Load("Assets/animData/walk.tka");
@@ -25,140 +29,180 @@ bool Player::Start()
 	m_animationClips[enAnimationClip_Run].SetLoopFlag(true);
 
 
-	//ƒ‚ƒfƒ‹‚Ì‰Šú‰»
+	//ãƒ¢ãƒ‡ãƒ«ã®åˆæœŸåŒ–
 	m_modelRender.Init("Assets/modelData/unityChan.tkm",m_animationClips,enAnimationClip_Num,enModelUpAxisY);
 
-	//ƒLƒƒƒ‰ƒNƒ^[ƒRƒ“ƒgƒ[ƒ‰[‚Ì‰Šú‰»
-	m_characterController.Init(25.0f, 75.0f, m_position);
+	//åˆæœŸä½ç½®ã®è¨­å®š
+	m_position = Vector3(0.0f, 100.0f, -200.0f);
+	m_modelRender.SetPosition(m_position);
+	m_isPlayRunSound = true;
+
+
+	//ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã®åˆæœŸåŒ–
+	m_characterController.Init(25.0f, 50.0f, m_position);
 
 	if (!m_fireBall)m_fireBall = FindGO<FireBall>("fireball");
+
+	m_dropDeadHeight = -100; //è½ä¸‹æ­»ã™ã‚‹é«˜ã•ã‚’è¨­å®š
+
+	//èµ°ã‚‹éŸ³ã‚’èª­ã¿è¾¼ã‚€
+	g_soundEngine->ResistWaveFileBank(4, "Assets/sound/dasshu.wav");
+	//ã‚¸ãƒ£ãƒ³ãƒ—ã®éŸ³ã‚’èª­ã¿è¾¼ã‚€ã€‚
+	g_soundEngine->ResistWaveFileBank(5, "Assets/sound/Jump1.wav");
+
+	g_soundEngine->ResistWaveFileBank(9, "Assets/sound/terepo-to.wav");
 
 	return true;
 }
 
+
 void Player::Update()
 {
-	//ˆÚ“®ˆ—
+	//ç§»å‹•å‡¦ç†
 	Move();
 
-	//‰ñ“]ˆ—
+	//å›è»¢å‡¦ç†
 	Rotate();
 
-	//ƒXƒe[ƒgŠÇ—B
+	//ã‚¹ãƒ†ãƒ¼ãƒˆç®¡ç†ã€‚
 	ManageState();
 
-	//ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶B
+	//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿã€‚
 	PlayAnimation();
 
-	//ËŒ‚ˆ—
+	//å°„æ’ƒå‡¦ç†
 	Shoot();
 
-	//ƒ‚ƒfƒ‹‚ÌXVB
+	DamageTimer();	//ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚¿ã‚¤ãƒãƒ¼å‡¦ç†
+
+	drop();//è½ä¸‹å‡¦ç†
+
+	PlayRunSound(); //èµ°ã‚‹éŸ³å†ç”Ÿ
+	
+
+
+	//ãƒ¢ãƒ‡ãƒ«ã®æ›´æ–°ã€‚
 	m_modelRender.Update();
 }
 
+
 void Player::Move()
 {
-	//xz‚ÌˆÚ“®‘¬“x‚ğ0.0f‚É‚·‚éB
+	//xzã®ç§»å‹•é€Ÿåº¦ã‚’0.0fã«ã™ã‚‹ã€‚
 	m_moveSpeed.x = 0.0f;
 	m_moveSpeed.z = 0.0f;
 
-	//¶ƒXƒeƒBƒbƒN‚Ì“ü—Í—Ê‚ğæ“¾B
+	//å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›é‡ã‚’å–å¾—ã€‚
 	Vector3 stickL;
 	stickL.x = g_pad[0]->GetLStickXF();
 	stickL.y = g_pad[0]->GetLStickYF();
 
-	//ƒJƒƒ‰‚Ì‘O•ûŒü‚Æ‰E•ûŒü‚ÌƒxƒNƒgƒ‹‚ğ‚Á‚Ä‚­‚éB
+	//ã‚«ãƒ¡ãƒ©ã®å‰æ–¹å‘ã¨å³æ–¹å‘ã®ãƒ™ã‚¯ãƒˆãƒ«ã‚’æŒã£ã¦ãã‚‹ã€‚
 	Vector3 forward = g_camera3D->GetForward();
 	Vector3 right = g_camera3D->GetRight();
 
-	//y²•ûŒü‚É‚ÍˆÚ“®‚³‚¹‚È‚¢B
+	//yè»¸æ–¹å‘ã«ã¯ç§»å‹•ã•ã›ãªã„ã€‚
 	forward.y = 0.0f;
 	right.y = 0.0f;
 
 	float speed = 1.0f;
 
-	//‘–‚éB pad‚ÌƒZƒŒƒNƒg‚Ü‚½‚ÍAƒL[ƒ{[ƒh‚ÌƒXƒy[ƒX‹C‚ª‰Ÿ‚³‚ê‚½‚çB
+	//èµ°ã‚‹ã€‚ padã®ã‚»ãƒ¬ã‚¯ãƒˆã¾ãŸã¯ã€ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ã®ã‚¹ãƒšãƒ¼ã‚¹æ°—ãŒæŠ¼ã•ã‚ŒãŸã‚‰ã€‚
 	if (g_pad[0]->IsPress(enButtonSelect))
 	{
-		//ˆÚ“®‘¬“x‚ª‚R”{‚É‚È‚éB
+		//ç§»å‹•é€Ÿåº¦ãŒï¼“å€ã«ãªã‚‹ã€‚
 		speed = 3.0f;
 	}
 
 
-	//¶ƒXƒeƒBƒbƒN‚Ì“ü—Í—Ê‚É500.0f‚ğæZB
+	////å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›é‡ã«500.0fã‚’ä¹—ç®—ã€‚
 	right *= stickL.x * 500.0f * speed;
 	forward *= stickL.y * 500.0f * speed;
+	 
+	//ãƒ‡ãƒãƒƒã‚¯ç”¨
+	//å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›é‡ã«5000.0fã‚’ä¹—ç®—ã€‚
+	/*right *= stickL.x * 5000.0f * speed;
+	forward *= stickL.y * 5000.0f * speed;*/
 
-	//ˆÚ“®‘¬“x‚ÉƒXƒeƒBƒbƒN‚Ì“ü—Í—Ê‚ğ‰ÁZ‚·‚éB
+	//ç§»å‹•é€Ÿåº¦ã«ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›é‡ã‚’åŠ ç®—ã™ã‚‹ã€‚
 	m_moveSpeed += right + forward;
 
-	//’n–Ê‚É‚Â‚¢‚Ä‚¢‚½‚çB
+	//åœ°é¢ã«ã¤ã„ã¦ã„ãŸã‚‰ã€‚
 	if (m_characterController.IsOnGround())
 	{
-		//d—Í‚ğ‚È‚­‚·B
+		//é‡åŠ›ã‚’ãªãã™ã€‚
 		m_moveSpeed.y = 0.0f;
 
 
-		//Aƒ{ƒ^ƒ“‚ª‰Ÿ‚³‚ê‚½‚çB
+		//Aãƒœã‚¿ãƒ³ãŒæŠ¼ã•ã‚ŒãŸã‚‰ã€‚
 		if (g_pad[0]->IsTrigger(enButtonA))
 		{
-			//ƒWƒƒƒ“ƒv‚·‚éB
-			m_moveSpeed.y = 700.0f;
+			//ã‚¸ãƒ£ãƒ³ãƒ—ã™ã‚‹ã€‚
+			//ã‚‚ã¨ã¯1600.0f
+			m_moveSpeed.y = 1600.0f;
+			//ãƒ‡ãƒãƒƒã‚¯ç”¨
+			/*m_moveSpeed.y = 3000.0f;*/
+			//ã‚¸ãƒ£ãƒ³ãƒ—ã®éŸ³ã‚’å†ç”Ÿã™ã‚‹ã€‚
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(5);
+			//se->SetVolume(0.8f);
+			se->Play(false);
 		}
 
 	}
-	//’n–Ê‚É‚Â‚¢‚Ä‚È‚©‚Á‚½‚çB
+	//åœ°é¢ã«ã¤ã„ã¦ãªã‹ã£ãŸã‚‰ã€‚
 	else
 	{
-		//d—Í‚ğ”­¶‚³‚¹‚éB
-		m_moveSpeed.y -= 25.0f;
+		//é‡åŠ›ã‚’ç™ºç”Ÿã•ã›ã‚‹ã€‚
+		m_moveSpeed.y -= 100.0f;
 	}
 	
-	//ƒLƒƒƒ‰ƒNƒ^[ƒRƒ“ƒgƒ[ƒ‰[‚ğg‚Á‚ÄÀ•W‚ğˆÚ“®‚³‚¹‚éB
+	//ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã‚’ä½¿ã£ã¦åº§æ¨™ã‚’ç§»å‹•ã•ã›ã‚‹ã€‚
 	m_position = m_characterController.Execute(m_moveSpeed, 1.0f / 60.0f);
 
-	//ŠG•`‚«‚³‚ñ‚ÉÀ•W‚ğ‹³‚¦‚éB
+	//çµµæãã•ã‚“ã«åº§æ¨™ã‚’æ•™ãˆã‚‹ã€‚
 	m_modelRender.SetPosition(m_position);
 
 }
 
+
 void Player::Rotate()
 {
-	//x‚©z‚ÌˆÚ“®‘¤‚ª‚ ‚Á‚½‚çiƒXƒeƒBƒbƒN‚Ì“ü—Í‚ª‚ ‚Á‚½‚ç.)
+	//xã‹zã®ç§»å‹•å´ãŒã‚ã£ãŸã‚‰ï¼ˆã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›ãŒã‚ã£ãŸã‚‰.)
 	if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
 	{
-		//ƒLƒƒƒ‰ƒNƒ^[‚Ì•ûŒü‚ğ•Ï‚¦‚éB
+		//ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã®æ–¹å‘ã‚’å¤‰ãˆã‚‹ã€‚
 		m_rotation.SetRotationYFromDirectionXZ(m_moveSpeed);
-		//ŠG•`‚«‚³‚ñ‚É‰ñ“]‚ğ‹³‚¦‚éB
+		//çµµæãã•ã‚“ã«å›è»¢ã‚’æ•™ãˆã‚‹ã€‚
 		m_modelRender.SetRotation(m_rotation);
 	}
 }
 
+
 void Player::ManageState()
-{	//’n–Ê‚É‚Â‚¢‚Ä‚¢‚È‚©‚Á‚½‚çB
+{	//åœ°é¢ã«ã¤ã„ã¦ã„ãªã‹ã£ãŸã‚‰ã€‚
 	if (m_characterController.IsOnGround() == false)
 	{
-		//ƒXƒe[ƒg‚ğ‚P‚É‚·‚é@i‚PƒWƒƒƒ“ƒv’†j
+		//ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ï¼‘ã«ã™ã‚‹ã€€ï¼ˆï¼‘ï¼ã‚¸ãƒ£ãƒ³ãƒ—ä¸­ï¼‰
 		m_playerState = 1;
 	}
-	//’n–Ê‚É‚Â‚¢‚Ä‚¢‚ÄAx‚©z‚ÌˆÚ“®‘¬“x‚ª‚ ‚Á‚½‚çiƒXƒeƒBƒbƒN‚Ì“ü—Í‚ª‚ ‚Á‚½‚çBj
+	//åœ°é¢ã«ã¤ã„ã¦ã„ã¦ã€xã‹zã®ç§»å‹•é€Ÿåº¦ãŒã‚ã£ãŸã‚‰ï¼ˆã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å…¥åŠ›ãŒã‚ã£ãŸã‚‰ã€‚ï¼‰
 	else if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
 	{
 		if (g_pad[0]->IsPress(enButtonSelect) == true)
 		{
-			//ƒXƒe[ƒg‚ğ‚R‚É‚·‚éBi‚R‘–‚Á‚Ä‚¢‚éj
+			//ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ï¼“ã«ã™ã‚‹ã€‚ï¼ˆï¼“ï¼èµ°ã£ã¦ã„ã‚‹ï¼‰
 			m_playerState = 3;
 		}
 		else
 		{
-			//ƒXƒe[ƒg‚ğ‚Q‚É‚·‚éBi‚Q•à‚¢‚Ä‚¢‚éj
+			//ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ï¼’ã«ã™ã‚‹ã€‚ï¼ˆï¼’ï¼æ­©ã„ã¦ã„ã‚‹ï¼‰
 			m_playerState = 2;
 		}
 	}
-	else	//x‚Æz‚ÌˆÚ“®‘¬“x‚ª‚È‚©‚Á‚½‚çB
+	else	//xã¨zã®ç§»å‹•é€Ÿåº¦ãŒãªã‹ã£ãŸã‚‰ã€‚
 	{
-		//ƒXƒe[ƒg‚ğ‚O‚É‚·‚éBi‚O‘Ò‹@j
+		//ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ï¼ã«ã™ã‚‹ã€‚ï¼ˆï¼ï¼å¾…æ©Ÿï¼‰
 		m_playerState = 0;
 	}
 }
@@ -166,44 +210,48 @@ void Player::ManageState()
 
 void Player::PlayAnimation()
 	{
-		//ƒXƒe[ƒg‚É‚æ‚Á‚ÄƒAƒjƒ[ƒVƒ‡ƒ“‚ğ•Ï‚¦‚éB
+		//ã‚¹ãƒ†ãƒ¼ãƒˆã«ã‚ˆã£ã¦ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å¤‰ãˆã‚‹ã€‚
 		switch (m_playerState)
 		{
-			//ƒXƒe[ƒg‚ª‚O‚¾‚Á‚½‚ç
-		case 0: //‘Ò‹@ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶‚·‚éB
+			//ã‚¹ãƒ†ãƒ¼ãƒˆãŒï¼ã ã£ãŸã‚‰
+		case 0: //å¾…æ©Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿã™ã‚‹ã€‚
 			m_modelRender.PlayAnimation(enAnimationClip_Idle);
 			break;
-			//ƒXƒe[ƒg‚ª‚P‚¾‚Á‚½‚ç
-		case 1://ƒWƒƒƒ“ƒvƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶‚·‚éB
+			//ã‚¹ãƒ†ãƒ¼ãƒˆãŒï¼‘ã ã£ãŸã‚‰
+		case 1://ã‚¸ãƒ£ãƒ³ãƒ—ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿã™ã‚‹ã€‚
 			m_modelRender.PlayAnimation(enAnimationClip_Jump);
 			break;
-			//ƒXƒe[ƒg‚ª‚Q‚¾‚Á‚½‚ç
-		case 2://•à‚­ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶‚·‚éB	
+			//ã‚¹ãƒ†ãƒ¼ãƒˆãŒï¼’ã ã£ãŸã‚‰
+		case 2://æ­©ãã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿã™ã‚‹ã€‚	
 			m_modelRender.PlayAnimation(enAnimationClip_Walk);
 			break;
-			//ƒXƒe[ƒg‚ª‚R‚¾‚Á‚½‚ç
-		case 3://‘–‚éƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶‚·‚éB
+			//ã‚¹ãƒ†ãƒ¼ãƒˆãŒï¼“ã ã£ãŸã‚‰
+		case 3://èµ°ã‚‹ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿã™ã‚‹ã€‚
 			m_modelRender.PlayAnimation(enAnimationClip_Run);
 			break;
 		}
 	}
 
+
 void Player::Shoot()
 {
-	//’e‚ğ¶¬‚µ‚Ä”­Ë‚·‚éˆ—‚ğ‚±‚±‚É‘‚­B
 	if (m_itemCount > 0)
 	{
-		if (g_pad[0]->IsTrigger(enButtonB))
+		if (g_pad[0]->IsTrigger(enButtonY))
 		{
 			m_fireBall = NewGO<FireBall>(0, "fireball");
 
+			// ä½ç½®ã‚’ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ä½ç½®ã«
 			m_fireBall->m_position = m_position;
-
 			m_fireBall->m_position.y += 50.0f;
+
+			// â˜… ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å‘ãã‚’æ¸¡ã™
+			m_fireBall->m_rotation = m_rotation;
 
 			m_itemCount--;
 		}
 	}
+}
 
 	/*if (m_fireBall != nullptr)
 	{
@@ -213,27 +261,130 @@ void Player::Shoot()
 			m_fireBall = nullptr;
 		}
 	}*/
-}
- 
+
+
+
 void Player::Render(RenderContext& rc)
 {
 	m_modelRender.Draw(rc);
 
-	//ƒAƒCƒeƒ€”•\¦—pƒtƒHƒ“ƒgƒŒƒ“ƒ_ƒ‰[‚Ì•`‰æˆ—
-	//ƒvƒŒƒCƒ„[‚ÌÀ•W‚ğ•\¦‚·‚éB
-	//•\¦‚·‚éÀ•W‚ğİ’è‚·‚éB
-	m_itemCountFont.SetPosition({ -600.0f,100.0f,0.0f });
-	//•\¦‚·‚éF‚ğİ’è‚·‚éB
-	m_itemCountFont.SetColor(g_vec4White);
-	//ƒvƒŒƒCƒ„[‚ÌÀ•W‚ğæ“¾
-	Vector3 pos = GetPosition();
-	//À•W‚ğ•¶š—ñ‚É•ÏŠ·
-	wchar_t buf[128];
-	swprintf(buf, 128, L"ƒAƒCƒeƒ€ƒJƒEƒ“ƒg%d", m_itemCount);
-	//ƒeƒLƒXƒg‚ğƒZƒbƒg
-	m_itemCountFont.SetText(buf);
-	//ƒtƒHƒ“ƒg‚ğ•`‰æ
-	m_itemCountFont.Draw(rc);
+	////ã‚¢ã‚¤ãƒ†ãƒ æ•°è¡¨ç¤ºç”¨ãƒ•ã‚©ãƒ³ãƒˆãƒ¬ãƒ³ãƒ€ãƒ©ãƒ¼ã®æç”»å‡¦ç†
+	////ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®åº§æ¨™ã‚’è¡¨ç¤ºã™ã‚‹ã€‚
+	////è¡¨ç¤ºã™ã‚‹åº§æ¨™ã‚’è¨­å®šã™ã‚‹ã€‚
+	//m_itemCountFont.SetPosition({ -600.0f,100.0f,0.0f });
+	////è¡¨ç¤ºã™ã‚‹è‰²ã‚’è¨­å®šã™ã‚‹ã€‚
+	//m_itemCountFont.SetColor(g_vec4White);
+	////ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®åº§æ¨™ã‚’å–å¾—
+	//Vector3 pos = GetPosition();
+	//åº§æ¨™ã‚’æ–‡å­—åˆ—ã«å¤‰æ›
+	//wchar_t buf[128];
+	//swprintf(buf, 128, L"ã‚¢ã‚¤ãƒ†ãƒ ã‚«ã‚¦ãƒ³ãƒˆ%d", m_itemCount);
+	////ãƒ†ã‚­ã‚¹ãƒˆã‚’ã‚»ãƒƒãƒˆ
+	//m_itemCountFont.SetText(buf);
+	////ãƒ•ã‚©ãƒ³ãƒˆã‚’æç”»
+	//m_itemCountFont.Draw(rc);
 }
 
+
+void Player::DamageTimer()
+{
+	//ç„¡æ•µçŠ¶æ…‹ã®å ´åˆ
+	if (m_isInvincible)
+	{
+		//ç„¡æ•µæ™‚é–“ã‚’ã‚«ã‚¦ãƒ³ãƒˆ
+		m_invincibleTimer += g_gameTime->GetFrameDeltaTime();
+		//ç„¡æ•µæ™‚é–“ãŒ2ç§’ã‚’è¶…ãˆãŸã‚‰
+		if (m_invincibleTimer > 2.0f)
+		{
+			//ç„¡æ•µçŠ¶æ…‹ã‚’è§£é™¤
+			m_isInvincible = false;
+			m_invincibleTimer = 0.0f;
+		}
+	}
+}
+
+void Player::Teleport(const Vector3& newPos)
+{
+	// 1. ã‚­ãƒ£ãƒ©ã‚³ãƒ³ã®æœ¬ä½“ã‚’ç§»å‹•ã•ã›ã‚‹ï¼ˆç‰©ç†ã«åæ˜ ï¼‰
+	m_characterController.SetPosition(newPos);
+
+	// 2. ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã®æ–¹ã«ã‚‚å³åæ˜ 
+	m_modelRender.SetPosition(newPos);
+
+	SoundSource* se = NewGO<SoundSource>(0);
+	se->Init(9);
+	//se->SetVolume(3.5f);
+	se->Play(false);
+
+	m_modelRender.Update();      // Start ã®å¾Œã¯1å›å‘¼ã¹ã°OK
+}
+
+	void Player::drop()
+	{
+		float dt = g_gameTime->GetFrameDeltaTime();
+
+		bool onGround = m_characterController.IsOnGround();
+
+		// åœ°é¢ã«é™ã‚ŠãŸç¬é–“ã‚’æ¤œå‡º
+		if (onGround && !m_wasOnGround)
+		{
+			// ç€åœ°ã—ãŸç¬é–“ã«å®‰å…¨ä½ç½®ã‚’å³ä¿å­˜
+			m_lastSafePosition = GetPosition();
+			m_savePlayerPositionTimer = 0.0f;
+		}
+
+		// ç¶™ç¶šã—ã¦åœ°é¢ã«ã„ã‚‹å ´åˆã¯æ™‚é–“é–“éš”ã§ä¿å­˜
+		if (onGround)
+		{
+			m_savePlayerPositionTimer += dt;
+			if (m_savePlayerPositionTimer >= 0.3f)
+			{
+				m_lastSafePosition = GetPosition();
+				m_savePlayerPositionTimer = 0.0f;
+			}
+		}
+
+		// è½ä¸‹åˆ¤å®šï¼ˆä¾‹ï¼‰
+		if (m_position.y < m_dropDeadHeight)
+		{
+			m_lastSafePosition.y += 10.0f; // å°‘ã—ã ã‘ä¸Šã«æˆ»ã™
+			Teleport(m_lastSafePosition);
+			m_PlayerHP--;
+		}
+
+		m_wasOnGround = onGround;
+	}
+
+	void Player::PlayRunSound()
+	{
+		if(m_isPlayRunSound == true)
+		{
+			return; //èµ°ã‚‹éŸ³å†ç”Ÿä¸­ã˜ã‚ƒãªã‹ã£ãŸã‚‰ã€ä½•ã‚‚ã—ãªã„ã€‚
+		}
+		//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¹ãƒ†ãƒ¼ãƒˆãŒï¼’ï¼ˆèµ°ã‚Šï¼‰ã ã£ãŸã‚‰ã€‚
+		if (m_playerState == 3)
+		{
+			//èµ°ã‚‹éŸ³ãŒå†ç”Ÿã•ã‚Œã¦ã„ãªã‹ã£ãŸã‚‰ã€‚
+			if (m_runSound == nullptr)
+			{
+				//èµ°ã‚‹éŸ³ã‚’å†ç”Ÿã™ã‚‹ã€‚
+				m_runSound = NewGO<SoundSource>(0);
+				m_runSound->Init(4);
+				m_runSound->SetVolume(1.0f);
+				m_runSound->Play(true);
+			}
+		}
+		else
+		{
+			//èµ°ã‚‹éŸ³ãŒå†ç”Ÿã•ã‚Œã¦ã„ãŸã‚‰ã€‚
+			if (m_runSound != nullptr)
+			{
+				DeleteGO(m_runSound); //èµ°ã‚‹éŸ³ã‚’å‰Šé™¤ã™ã‚‹ã€‚
+				m_runSound = nullptr; //ãƒã‚¤ãƒ³ã‚¿ã‚’nullptrã«ã™ã‚‹ã€‚
+			}
+		}
+	}
+
+	
+	
 

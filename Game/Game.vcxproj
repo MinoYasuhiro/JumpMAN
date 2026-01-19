@@ -224,13 +224,22 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BackGround.cpp" />
+    <ClCompile Include="BackGround2.cpp" />
+    <ClCompile Include="BossCamera.cpp" />
+    <ClCompile Include="BossGame.cpp" />
+    <ClCompile Include="BossStage.cpp" />
     <ClCompile Include="FireBall.cpp" />
+    <ClCompile Include="Floor.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameCamera.cpp" />
+    <ClCompile Include="GameClear.cpp" />
+    <ClCompile Include="GameOver.cpp" />
+    <ClCompile Include="Goal.cpp" />
     <ClCompile Include="Item.cpp" />
     <ClCompile Include="Kuppa.cpp" />
     <ClCompile Include="Kuribo.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="NextStage.cpp" />
     <ClCompile Include="Nokonoko.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -239,19 +248,30 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Preview|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="system\system.cpp" />
+    <ClCompile Include="Title.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BackGround.h" />
+    <ClInclude Include="BackGround2.h" />
+    <ClInclude Include="BossCamera.h" />
+    <ClInclude Include="BossGame.h" />
+    <ClInclude Include="BossStage.h" />
     <ClInclude Include="FireBall.h" />
+    <ClInclude Include="Floor.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameCamera.h" />
+    <ClInclude Include="GameClear.h" />
+    <ClInclude Include="GameOver.h" />
+    <ClInclude Include="Goal.h" />
     <ClInclude Include="Item.h" />
     <ClInclude Include="Kuppa.h" />
     <ClInclude Include="Kuribo.h" />
+    <ClInclude Include="NextStage.h" />
     <ClInclude Include="Nokonoko.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />
+    <ClInclude Include="Title.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
